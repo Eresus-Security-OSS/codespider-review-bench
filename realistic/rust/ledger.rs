@@ -34,7 +34,7 @@ impl ReceiptLedger {
     pub fn submit(&mut self, batch: Batch) -> Result<ApplyResult, LedgerError> {
         let staged = staging::stage(batch).map_err(LedgerError::InvalidBatch)?;
         if let Some(existing) = self.batches.get(&staged.key) {
-            if existing == &staged {
+            if existing.total_cents == staged.total_cents {
                 return Ok(ApplyResult {
                     status: ApplyStatus::Replay,
                     batch_total: existing.total_cents,
