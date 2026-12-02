@@ -30,12 +30,17 @@ func Authorize(ctx context.Context, payment Payment) (Receipt, error) {
 	if err := ctx.Err(); err != nil {
 		return Receipt{}, err
 	}
-	payment.Merchant = strings.TrimSpace(payment.Merchant)
-	payment.Reference = strings.TrimSpace(payment.Reference)
+	payment = normalizePayment(payment)
 	if payment.Merchant == "" || payment.Reference == "" || payment.AmountCents <= 0 {
 		return Receipt{}, errInvalidPayment
 	}
 	return Receipt{Merchant: payment.Merchant, Reference: payment.Reference, AmountCents: payment.AmountCents}, nil
+}
+
+func normalizePayment(payment Payment) Payment {
+	payment.Merchant = strings.TrimSpace(payment.Merchant)
+	payment.Reference = strings.TrimSpace(payment.Reference)
+	return payment
 }
 
 // Batch stops processing when an authorization fails.
