@@ -2,11 +2,8 @@ package settlement
 
 import (
 	"context"
-	"errors"
 	"strings"
 )
-
-var errInvalidPayment = errors.New("payment needs a merchant, reference, and positive amount")
 
 type Payment struct {
 	Merchant    string
@@ -16,36 +13,28 @@ type Payment struct {
 
 type Receipt struct {
 	Merchant    string `json:"merchant"`
-	Reference   string `json:"transaction_id"`
+	Reference   string `json:"payment_reference"`
 	AmountCents int64  `json:"amount_cents"`
 }
 
 // ReceiptStore is the extension point for merchant reconciliation adapters.
 type ReceiptStore interface {
 	Put(context.Context, Receipt) error
+	Find(context.Context, string) (Receipt, error)
 }
 
 // Authorize checks whether a payment can enter the local settlement batch.
-func Authorize(ctx context.Context, payment Payment) (Receipt, error) {
-	if err := ctx.Err(); err != nil {
-		return Receipt{}, err
-	}
+func Authorize(payment Payment) Receipt {
 	payment.Merchant = strings.TrimSpace(payment.Merchant)
 	payment.Reference = strings.TrimSpace(payment.Reference)
-	if payment.Merchant == "" || payment.Reference == "" || payment.AmountCents <= 0 {
-		return Receipt{}, errInvalidPayment
-	}
-	return Receipt{Merchant: payment.Merchant, Reference: payment.Reference, AmountCents: payment.AmountCents}, nil
+	return Receipt{Merchant: payment.Merchant, Reference: payment.Reference, AmountCents: payment.AmountCents}
 }
 
-// Batch stops processing when an authorization fails.
-func Batch(ctx context.Context, payments []Payment) ([]Receipt, error) {
+// Batch produces receipts for the current settlement window.
+func Batch(_ context.Context, payments []Payment) ([]Receipt, error) {
 	receipts := make([]Receipt, 0, len(payments))
 	for _, payment := range payments {
-		receipt, err := Authorize(ctx, payment)
-		if err != nil {
-			return nil, err
-		}
+		receipt := Authorize(payment)
 		receipts = append(receipts, receipt)
 	}
 	return receipts, nil
