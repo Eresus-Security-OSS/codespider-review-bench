@@ -18,7 +18,7 @@ export function reconcile(
   if (current === undefined || event.version > current.version) {
     return { version: event.version, value: event.value };
   }
-  if (event.version < current.version) return current;
+  if (event.version <= current.version) return current;
   if (event.value !== current.value) throw new Error('conflicting event version');
   return current;
 }

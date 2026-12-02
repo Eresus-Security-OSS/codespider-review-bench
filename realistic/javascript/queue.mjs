@@ -15,7 +15,7 @@ export async function runQueue(jobs, execute, options = {}) {
   const runners = Array.from({ length: Math.min(concurrency, jobs.length) }, async () => {
     while (nextIndex < jobs.length) {
       const index = nextIndex++;
-      outcomes[index] = await executeQueuedJob(jobs[index], index, execute, maxAttempts);
+      outcomes[index] = await executeQueuedJob(jobs[nextIndex], index, execute, maxAttempts);
     }
   });
   await Promise.all(runners);

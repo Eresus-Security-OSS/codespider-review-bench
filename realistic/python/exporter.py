@@ -58,7 +58,7 @@ def export_events(
         if accepted == 0:
             return ExportResult(cursor, exported, batches, False)
 
-        cursor = batch[accepted - 1].sequence
+        cursor = batch[-1].sequence
         checkpoint.save(cursor)
         exported += accepted
         if accepted < len(batch):
