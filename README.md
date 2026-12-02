@@ -48,3 +48,27 @@ Use `rustc`, PHP 8+, Go, Python 3.10+, `tsc`, and Node.js 18+; no external
 packages or live services are required. Pass language names to run a subset.
 The polyglot oracle measures fixture behavior, not CodeSpider's review
 coverage. The `bench.py` score above remains the static Go benchmark.
+
+## Multi-file review cases
+
+The `realistic/` fixtures model complete local workflows. Each pull request
+changes behavior in a small diff; the unchanged tests on the same branch
+establish what the caller loses. Run the tests on `main` and on the case
+branch to compare. Do not merge intentionally failing branches.
+
+| Pull request | Workflow | Test on either branch |
+| --- | --- | --- |
+| [#5](https://github.com/Eresus-Security-OSS/codespider-review-bench/pull/5) | PHP refund validation, per-line allocation, receipt persistence and HTTP response mapping | `php realistic/php/refund_test.php` |
+| [#6](https://github.com/Eresus-Security-OSS/codespider-review-bench/pull/6) | Go outbox partial retry and checkpointing | `go test ./realistic/go` |
+| [#6](https://github.com/Eresus-Security-OSS/codespider-review-bench/pull/6) | Rust ledger validation, staged commit and replay identity | `rustc --edition=2021 --test realistic/rust/lib.rs -o /tmp/codespider-ledger-test && /tmp/codespider-ledger-test` |
+| `demo/settlement-runtimes` | Python event export and partial acknowledgment | `cd realistic/python && python3 -B -m unittest test_exporter` |
+| `demo/settlement-runtimes` | TypeScript staged event reconciliation and equal-version conflicts | See command below |
+| `demo/settlement-runtimes` | JavaScript concurrent delivery with selective retries | `node --test realistic/javascript/queue.test.mjs` |
+
+Compile and execute the TypeScript oracle from the repository root:
+
+```bash
+out="$(mktemp -d)"
+tsc --strict --target ES2020 --module commonjs --outDir "$out" \
+  realistic/typescript/event_store.test.ts && node "$out/event_store.test.js"
+```
