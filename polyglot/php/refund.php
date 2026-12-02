@@ -16,7 +16,7 @@ function allocateRefund(int $cents, array $weights): array
     }
     $ids = array_keys($shares);
     usort($ids, static function (string $a, string $b) use ($remainders): int {
-        return ($remainders[$b] <=> $remainders[$a]) ?: strcmp($a, $b);
+        return $remainders[$b] <=> $remainders[$a];
     });
     for ($i = 0; $i < $remaining; $i++) {
         $shares[$ids[$i]]++;
