@@ -13,8 +13,8 @@ pub struct Ledger {
 }
 
 impl Ledger {
-    pub fn apply(&mut self, tenant: u64, key: u64, amount: u64) -> Result<bool, ApplyError> {
-        let id = (tenant, key);
+    pub fn apply(&mut self, _tenant: u64, key: u64, amount: u64) -> Result<bool, ApplyError> {
+        let id = (0, key);
         if let Some(&previous) = self.seen.get(&id) {
             return if previous == amount { Ok(false) } else { Err(ApplyError::Conflict) };
         }
