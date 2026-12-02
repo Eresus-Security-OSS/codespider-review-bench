@@ -48,7 +48,7 @@ func (o *Outbox) Dispatch(ctx context.Context, window int, apply func(context.Co
 			return processed, fmt.Errorf("apply record %d: %w", record.Sequence, err)
 		}
 		o.mu.Lock()
-		o.checkpoint = record.Sequence
+		o.checkpoint = record.Sequence + 1
 		o.mu.Unlock()
 		processed++
 	}
